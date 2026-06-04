@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CantinaApp — Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #080c10;
+      --surface:  #0f1620;
+      --card:     #141e2b;
+      --border:   #1e2e42;
+      --accent:   #f5a623;
+      --accent2:  #ff6b35;
+      --text:     #e8edf2;
+      --muted:    #5a7a9a;
+      --success:  #2ecc71;
+      --font-h:   'Syne', sans-serif;
+      --font-b:   'DM Sans', sans-serif;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-b);
+    }
+
+    /* ===== BACKGROUND ANIMADO ===== */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 10%, rgba(245,166,35,0.07) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 80% 90%, rgba(255,107,53,0.06) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ===== LAYOUT PRINCIPAL ===== */
+    .page {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ===== LADO ESQUERDO — BRANDING ===== */
+    .brand-side {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 60px;
+      border-right: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .brand-side::after {
+      content: '';
+      position: absolute;
+      width: 400px; height: 400px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(245,166,35,0.12) 0%, transparent 70%);
+      bottom: -100px; right: -100px;
+      pointer-events: none;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 60px;
+    }
+
+    .logo-icon {
+      width: 48px; height: 48px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 0 30px rgba(245,166,35,0.3);
+    }
+
+    .logo-name {
+      font-family: var(--font-h);
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .logo-name span { color: var(--accent); }
+
+    .brand-headline {
+      font-family: var(--font-h);
+      font-size: clamp(36px, 4vw, 56px);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -2px;
+      margin-bottom: 24px;
+    }
+
+    .brand-headline span {
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .brand-sub {
+      font-size: 16px;
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 380px;
+      margin-bottom: 48px;
+    }
+
+    /* Badges das features */
+    .features {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      transition: border-color 0.3s;
+    }
+
+    .feature-item:hover { border-color: var(--accent); }
+
+    .feature-icon {
+      font-size: 22px;
+      width: 44px; height: 44px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+
+    .feature-text strong {
+      display: block;
+      font-family: var(--font-h);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .feature-text span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* ===== LADO DIREITO — FORM ===== */
+    .form-side {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 48px 40px;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-header {
+      margin-bottom: 36px;
+    }
+
+    .card-header h2 {
+      font-family: var(--font-h);
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 8px;
+    }
+
+    .card-header p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* ===== FORM FIELDS ===== */
+    .field {
+      margin-bottom: 20px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .field-wrap {
+      position: relative;
+    }
+
+    .field-wrap .icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      pointer-events: none;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 14px 16px 14px 46px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-family: var(--font-b);
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+
+    .field input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(245,166,35,0.1);
+    }
+
+    .field input::placeholder { color: var(--muted); }
+
+    /* ===== HINT CREDENCIAIS ===== */
+    .hint-box {
+      background: rgba(245,166,35,0.07);
+      border: 1px solid rgba(245,166,35,0.2);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 24px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .hint-box strong { color: var(--accent); }
+
+    /* ===== BOTÃO LOGIN ===== */
+    .btn-login {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none;
+      border-radius: 12px;
+      color: #080c10;
+      font-family: var(--font-h);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      transition: opacity 0.2s, transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 8px 24px rgba(245,166,35,0.25);
+    }
+
+    .btn-login:hover {
+      opacity: 0.92;
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(245,166,35,0.35);
+    }
+
+    .btn-login:active { transform: translateY(0); }
+
+    /* ===== ERRO ===== */
+    .error-msg {
+      display: none;
+      background: rgba(231,76,60,0.1);
+      border: 1px solid rgba(231,76,60,0.3);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 13px;
+      color: #e74c3c;
+      margin-top: 16px;
+      text-align: center;
+    }
+
+    /* ===== RESPONSIVO ===== */
+    @media (max-width: 768px) {
+      .page { grid-template-columns: 1fr; }
+      .brand-side { display: none; }
+      .form-side { padding: 24px 16px; align-items: flex-start; padding-top: 60px; }
+      .login-card { padding: 36px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- LADO ESQUERDO: Branding -->
+  <aside class="brand-side">
+    <div class="logo">
+      <div class="logo-icon">🏪</div>
+      <div class="logo-name">Cantina<span>App</span></div>
+    </div>
+
+    <h1 class="brand-headline">
+      As melhores<br>cantinas de<br><span>Luanda</span><br>na tua mão.
+    </h1>
+
+    <p class="brand-sub">
+      Encontra cantinas perto de ti, vê os produtos disponíveis e faz o teu pedido em segundos.
+    </p>
+
+    <div class="features">
+      <div class="feature-item">
+        <div class="feature-icon">📍</div>
+        <div class="feature-text">
+          <strong>Cantinas Próximas</strong>
+          <span>Descobre cantinas pela distância em tempo real</span>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">🛒</div>
+        <div class="feature-text">
+          <strong>Pedidos Rápidos</strong>
+          <span>Adiciona produtos e finaliza o teu pedido com um clique</span>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">💳</div>
+        <div class="feature-text">
+          <strong>Preços em Kz</strong>
+          <span>Todos os preços em Kwanza, sem surpresas</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- LADO DIREITO: Formulário de Login -->
+  <main class="form-side">
+    <div class="login-card">
+      <div class="card-header">
+        <div class="logo" style="margin-bottom: 24px; display:flex; gap:12px; align-items:center;">
+          <div class="logo-icon" style="width:36px;height:36px;font-size:17px;border-radius:10px;">🏪</div>
+          <div class="logo-name" style="font-size:18px;">Cantina<span>App</span></div>
+        </div>
+        <h2>Bem-vindo de volta 👋</h2>
+        <p>Entra na tua conta para continuar</p>
+      </div>
+
+      <!-- Dica de credenciais -->
+      <div class="hint-box">
+        <strong>Credenciais de teste:</strong><br>
+        Email: <strong>admin@cantina.ao</strong> &nbsp;|&nbsp; Senha: <strong>1234</strong>
+      </div>
+
+      <!-- Formulário -->
+      <div class="field">
+        <label>Email</label>
+        <div class="field-wrap">
+          <span class="icon">✉️</span>
+          <input type="email" id="email" placeholder="exemplo@email.com" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Senha</label>
+        <div class="field-wrap">
+          <span class="icon">🔒</span>
+          <input type="password" id="senha" placeholder="A tua senha" />
+        </div>
+      </div>
+
+      <button class="btn-login" onclick="fazerLogin()">Entrar no CantinaApp →</button>
+
+      <div class="error-msg" id="erroLogin">
+        ❌ Email ou senha incorretos. Tenta novamente.
+      </div>
+    </div>
+  </main>
+
+</div>
+
+<script>
+  // =============================================
+  // LÓGICA DE LOGIN — CantinaApp
+  // =============================================
+
+  // Utilizadores fictícios do sistema
+  const usuarios = [
+    { email: 'admin@cantina.ao', senha: '1234', nome: 'Administrador' },
+    { email: 'joao@gmail.com',   senha: 'joao123', nome: 'João Silva' },
+    { email: 'maria@gmail.com',  senha: 'maria456', nome: 'Maria Santos' },
+  ];
+
+  // Função principal de login
+  function fazerLogin() {
+    const email = document.getElementById('email').value.trim();
+    const senha = document.getElementById('senha').value.trim();
+    const erro  = document.getElementById('erroLogin');
+
+    // Esconde erro anterior
+    erro.style.display = 'none';
+
+    // Valida campos vazios
+    if (!email || !senha) {
+      erro.textContent = '⚠️ Preenche todos os campos.';
+      erro.style.display = 'block';
+      return;
+    }
+
+    // Procura utilizador no array
+    const user = usuarios.find(u => u.email === email && u.senha === senha);
+
+    if (user) {
+      // Guarda dados do utilizador no localStorage
+      localStorage.setItem('cantinaapp_user', JSON.stringify({
+        nome: user.nome,
+        email: user.email,
+        logado: true
+      }));
+      // Redireciona para a página de cantinas
+      window.location.href = 'cantinas.html';
+    } else {
+      // Mostra mensagem de erro
+      erro.textContent = '❌ Email ou senha incorretos. Tenta novamente.';
+      erro.style.display = 'block';
+    }
+  }
+
+  // Permite entrar com a tecla Enter
+  document.addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') fazerLogin();
+  });
+
+  // Se já está logado, redireciona automaticamente
+  const userGuardado = localStorage.getItem('cantinaapp_user');
+  if (userGuardado) {
+    const u = JSON.parse(userGuardado);
+    if (u.logado) window.location.href = 'cantinas.html';
+  }
+</script>
+
+</body>
+</html>

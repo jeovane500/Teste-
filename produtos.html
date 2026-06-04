@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CantinaApp — Produtos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #080c10;
+      --surface: #0f1620;
+      --card:    #141e2b;
+      --border:  #1e2e42;
+      --accent:  #f5a623;
+      --accent2: #ff6b35;
+      --text:    #e8edf2;
+      --muted:   #5a7a9a;
+      --green:   #2ecc71;
+      --font-h:  'Syne', sans-serif;
+      --font-b:  'DM Sans', sans-serif;
+    }
+
+    html, body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-b);
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background: radial-gradient(ellipse 60% 40% at 80% 20%, rgba(245,166,35,0.05) 0%, transparent 60%);
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ===== NAVBAR ===== */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(8,12,16,0.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      display: flex; align-items: center;
+      justify-content: space-between;
+      height: 68px;
+    }
+
+    .nav-logo {
+      display: flex; align-items: center; gap: 12px;
+      text-decoration: none; color: var(--text);
+    }
+
+    .nav-logo-icon {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+
+    .nav-logo-name {
+      font-family: var(--font-h);
+      font-size: 18px; font-weight: 800;
+    }
+
+    .nav-logo-name span { color: var(--accent); }
+
+    .nav-right {
+      display: flex; align-items: center; gap: 12px;
+    }
+
+    .btn-back {
+      display: flex; align-items: center; gap: 8px;
+      padding: 9px 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: var(--font-b);
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 0.2s;
+    }
+
+    .btn-back:hover { border-color: var(--accent); color: var(--accent); }
+
+    .btn-carrinho {
+      display: flex; align-items: center; gap: 8px;
+      padding: 9px 18px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none;
+      border-radius: 10px;
+      color: #080c10;
+      font-family: var(--font-h);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.2s;
+      text-decoration: none;
+    }
+
+    .btn-carrinho:hover { opacity: 0.88; transform: translateY(-1px); }
+
+    .carrinho-count {
+      background: #080c10;
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 50px;
+      min-width: 22px;
+      text-align: center;
+    }
+
+    /* ===== PAGE HEADER ===== */
+    .page-header {
+      padding: 40px 32px 32px;
+      border-bottom: 1px solid var(--border);
+      position: relative; z-index: 1;
+    }
+
+    .breadcrumb {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13px; color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .breadcrumb a {
+      color: var(--muted); text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .breadcrumb a:hover { color: var(--accent); }
+
+    .breadcrumb .sep { color: var(--border); }
+
+    .cantina-info {
+      display: flex; align-items: center; gap: 20px;
+    }
+
+    .cantina-big-avatar {
+      width: 72px; height: 72px;
+      border-radius: 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 36px;
+      flex-shrink: 0;
+    }
+
+    .cantina-info-text h1 {
+      font-family: var(--font-h);
+      font-size: clamp(24px, 4vw, 36px);
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 8px;
+    }
+
+    .cantina-info-text h1 span {
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .cantina-chips {
+      display: flex; gap: 8px; flex-wrap: wrap;
+    }
+
+    .chip {
+      font-size: 12px; color: var(--muted);
+      background: var(--surface);
+      padding: 4px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    /* ===== FILTROS POR CATEGORIA ===== */
+    .categorias-bar {
+      display: flex; gap: 8px; flex-wrap: wrap;
+      padding: 24px 32px;
+      position: relative; z-index: 1;
+    }
+
+    .cat-btn {
+      padding: 8px 18px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 50px;
+      color: var(--muted);
+      font-family: var(--font-b);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .cat-btn:hover, .cat-btn.ativo {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(245,166,35,0.07);
+    }
+
+    /* ===== GRID DE PRODUTOS ===== */
+    .produtos-section {
+      padding: 0 32px 80px;
+      position: relative; z-index: 1;
+    }
+
+    .categoria-titulo {
+      font-family: var(--font-h);
+      font-size: 16px; font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin: 28px 0 16px;
+    }
+
+    .produtos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    /* Card de produto */
+    .produto-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+      animation: fadeCard 0.4s ease both;
+    }
+
+    .produto-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(245,166,35,0.25);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+    }
+
+    @keyframes fadeCard {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .produto-top {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .produto-icon {
+      width: 50px; height: 50px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px;
+    }
+
+    .produto-cat-chip {
+      font-size: 11px; color: var(--muted);
+      background: var(--surface);
+      padding: 3px 10px; border-radius: 50px;
+      border: 1px solid var(--border);
+    }
+
+    .produto-nome {
+      font-family: var(--font-h);
+      font-size: 16px; font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .produto-desc {
+      font-size: 12px; color: var(--muted);
+      line-height: 1.5; margin-bottom: 16px;
+    }
+
+    .produto-footer {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .produto-preco {
+      font-family: var(--font-h);
+      font-size: 20px; font-weight: 800;
+      color: var(--accent);
+    }
+
+    .produto-preco small {
+      font-family: var(--font-b);
+      font-size: 12px; color: var(--muted);
+      font-weight: 400;
+    }
+
+    .btn-add {
+      padding: 9px 16px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: var(--font-b);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex; align-items: center; gap: 6px;
+    }
+
+    .btn-add:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #080c10;
+    }
+
+    .btn-add.adicionado {
+      background: var(--green) !important;
+      border-color: var(--green) !important;
+      color: white !important;
+    }
+
+    /* ===== TOAST NOTIFICATION ===== */
+    .toast {
+      position: fixed;
+      bottom: 24px; right: 24px;
+      background: var(--card);
+      border: 1px solid var(--green);
+      border-radius: 14px;
+      padding: 14px 20px;
+      display: flex; align-items: center; gap: 12px;
+      font-size: 14px;
+      z-index: 999;
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .toast-icon { font-size: 20px; }
+    .toast-msg strong { display: block; font-size: 14px; }
+    .toast-msg span { font-size: 12px; color: var(--muted); }
+
+    /* ===== RESPONSIVO ===== */
+    @media (max-width: 768px) {
+      nav { padding: 0 16px; height: 60px; }
+      .page-header { padding: 24px 16px; }
+      .categorias-bar { padding: 16px 16px; }
+      .produtos-section { padding: 0 16px 60px; }
+      .produtos-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+      .cantina-big-avatar { width: 54px; height: 54px; font-size: 26px; }
+    }
+
+    @media (max-width: 480px) {
+      .produtos-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+      .btn-back span { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <a href="cantinas.html" class="nav-logo">
+    <div class="nav-logo-icon">🏪</div>
+    <div class="nav-logo-name">Cantina<span>App</span></div>
+  </a>
+
+  <div class="nav-right">
+    <a href="cantinas.html" class="btn-back">
+      ← <span>Cantinas</span>
+    </a>
+    <a href="carrinho.html" class="btn-carrinho">
+      🛒 Carrinho
+      <span class="carrinho-count" id="carrinhoCount">0</span>
+    </a>
+  </div>
+</nav>
+
+<!-- HEADER DA PÁGINA -->
+<header class="page-header">
+  <div class="breadcrumb">
+    <a href="cantinas.html">Cantinas</a>
+    <span class="sep">›</span>
+    <span id="breadNome">...</span>
+  </div>
+
+  <div class="cantina-info">
+    <div class="cantina-big-avatar" id="cantinaEmoji">🏪</div>
+    <div class="cantina-info-text">
+      <h1>Produtos da <span id="cantinaNome">...</span></h1>
+      <div class="cantina-chips">
+        <span class="chip" id="cantinaDistancia">📍 ...</span>
+        <span class="chip" id="cantinaCategoria">🏷️ ...</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- FILTROS POR CATEGORIA -->
+<div class="categorias-bar" id="catBar">
+  <button class="cat-btn ativo" onclick="filtrarCategoria('todos', this)">🔆 Todos</button>
+  <button class="cat-btn" onclick="filtrarCategoria('comida', this)">🍽️ Comida</button>
+  <button class="cat-btn" onclick="filtrarCategoria('bebidas', this)">🥤 Bebidas</button>
+  <button class="cat-btn" onclick="filtrarCategoria('snacks', this)">🍪 Snacks</button>
+  <button class="cat-btn" onclick="filtrarCategoria('higiene', this)">🧴 Higiene</button>
+  <button class="cat-btn" onclick="filtrarCategoria('servicos', this)">📱 Serviços</button>
+</div>
+
+<!-- GRID DE PRODUTOS -->
+<main class="produtos-section" id="produtosSection"></main>
+
+<!-- TOAST DE CONFIRMAÇÃO -->
+<div class="toast" id="toast">
+  <span class="toast-icon">✅</span>
+  <div class="toast-msg">
+    <strong id="toastNome">Produto</strong>
+    <span>Adicionado ao carrinho!</span>
+  </div>
+</div>
+
+<script>
+  // =============================================
+  // BASE DE DADOS DE PRODUTOS POR CANTINA
+  // Reflecte a realidade das cantinas de Luanda
+  // =============================================
+
+  const todosProdutos = {
+    // Cantina Talatona
+    1: [
+      { id: 101, nome: 'Frango Assado',       preco: 2500, emoji: '🍗', cat: 'comida',   desc: 'Frango assado inteiro na brasa' },
+      { id: 102, nome: 'Arroz com Feijão',    preco: 1200, emoji: '🍚', cat: 'comida',   desc: 'Arroz e feijão feito na hora' },
+      { id: 103, nome: 'Sumo de Múcua',       preco: 500,  emoji: '🥤', cat: 'bebidas',  desc: 'Sumo natural de múcua gelado' },
+      { id: 104, nome: 'Coca-Cola 33cl',      preco: 400,  emoji: '🥤', cat: 'bebidas',  desc: 'Refrigerante gelado' },
+      { id: 105, nome: 'Água 1,5L',           preco: 250,  emoji: '💧', cat: 'bebidas',  desc: 'Água mineral gelada' },
+      { id: 106, nome: 'Bolachas Oreo',       preco: 350,  emoji: '🍪', cat: 'snacks',   desc: 'Pacote de bolachas recheadas' },
+      { id: 107, nome: 'Recarga Unitel 500',  preco: 500,  emoji: '📱', cat: 'servicos', desc: 'Recarga de 500 Kz para Unitel' },
+      { id: 108, nome: 'Sabonete Dove',       preco: 600,  emoji: '🧴', cat: 'higiene',  desc: 'Sabonete hidratante 90g' },
+    ],
+
+    // Cantina Kilamba
+    2: [
+      { id: 201, nome: 'Muamba de Galinha',   preco: 2800, emoji: '🍲', cat: 'comida',   desc: 'Prato tradicional angolano' },
+      { id: 202, nome: 'Pão com Ovo',         preco: 300,  emoji: '🥪', cat: 'comida',   desc: 'Pão com ovo mexido fresco' },
+      { id: 203, nome: 'Fanta Laranja',       preco: 400,  emoji: '🥤', cat: 'bebidas',  desc: 'Refrigerante gelado 33cl' },
+      { id: 204, nome: 'Cerveja Cuca',        preco: 700,  emoji: '🍺', cat: 'bebidas',  desc: 'Cerveja angolana gelada 33cl' },
+      { id: 205, nome: 'Chips Lays',          preco: 450,  emoji: '🍟', cat: 'snacks',   desc: 'Salgadinhos crocantes' },
+      { id: 206, nome: 'Shampoo Pantene',     preco: 1200, emoji: '🧴', cat: 'higiene',  desc: 'Shampoo anticaspa 200ml' },
+      { id: 207, nome: 'Recarga Movicel 1000',preco: 1000, emoji: '📱', cat: 'servicos', desc: 'Recarga de 1000 Kz para Movicel' },
+      { id: 208, nome: 'Goma de Mascar',      preco: 150,  emoji: '🍬', cat: 'snacks',   desc: 'Pastilhas elásticas Trident' },
+    ],
+
+    // Cantina da Zé Maria
+    3: [
+      { id: 301, nome: 'Calulu de Peixe',     preco: 3000, emoji: '🐟', cat: 'comida',   desc: 'Prato tradicional com peixe seco e quiabos' },
+      { id: 302, nome: 'Funge de Bombó',      preco: 800,  emoji: '🍚', cat: 'comida',   desc: 'Funge de bombó feito na hora' },
+      { id: 303, nome: 'Sumo de Maracujá',    preco: 500,  emoji: '🥭', cat: 'bebidas',  desc: 'Sumo natural gelado' },
+      { id: 304, nome: 'Água Cuca 1L',        preco: 300,  emoji: '💧', cat: 'bebidas',  desc: 'Água mineral gelada 1L' },
+      { id: 305, nome: 'Fritos de Mandioca',  preco: 200,  emoji: '🍟', cat: 'snacks',   desc: 'Fritos caseiros crocantes' },
+      { id: 306, nome: 'Spray Rexona',        preco: 1500, emoji: '🧴', cat: 'higiene',  desc: 'Desodorante spray 150ml' },
+      { id: 307, nome: 'Pilhas AA (2un)',     preco: 400,  emoji: '🔋', cat: 'servicos', desc: 'Pilhas alcalinas Duracell' },
+      { id: 308, nome: 'Chocolate Snickers',  preco: 550,  emoji: '🍫', cat: 'snacks',   desc: 'Barra de chocolate com amendoim' },
+    ],
+
+    // Cantina São Paulo
+    4: [
+      { id: 401, nome: 'Hambúrguer Caseiro',  preco: 1800, emoji: '🍔', cat: 'comida',   desc: 'Hambúrguer com batata frita' },
+      { id: 402, nome: 'Hot Dog',             preco: 1200, emoji: '🌭', cat: 'comida',   desc: 'Pão com salsicha e molhos' },
+      { id: 403, nome: 'Sprite 33cl',         preco: 400,  emoji: '🥤', cat: 'bebidas',  desc: 'Refrigerante gelado' },
+      { id: 404, nome: 'Red Bull',            preco: 1800, emoji: '⚡', cat: 'bebidas',  desc: 'Bebida energética 250ml' },
+      { id: 405, nome: 'Pasta Colgate',       preco: 700,  emoji: '🦷', cat: 'higiene',  desc: 'Pasta de dentes proteção total' },
+      { id: 406, nome: 'Recarga Unitel 2000', preco: 2000, emoji: '📱', cat: 'servicos', desc: 'Recarga de 2000 Kz para Unitel' },
+      { id: 407, nome: 'Pão de Forma',        preco: 600,  emoji: '🍞', cat: 'comida',   desc: 'Pão de forma fatiado' },
+      { id: 408, nome: 'Margarina Becel',     preco: 900,  emoji: '🧈', cat: 'comida',   desc: 'Margarina 200g' },
+    ],
+
+    // Cantina Viana Centro
+    5: [
+      { id: 501, nome: 'Arroz Diana 5kg',     preco: 3500, emoji: '🌾', cat: 'comida',   desc: 'Arroz de mesa embalado' },
+      { id: 502, nome: 'Açúcar 2kg',          preco: 1200, emoji: '🍬', cat: 'comida',   desc: 'Açúcar refinado embalado' },
+      { id: 503, nome: 'Óleo Girassol 1L',    preco: 1800, emoji: '🫙', cat: 'comida',   desc: 'Óleo de girassol para culinária' },
+      { id: 504, nome: 'Leite Nido 400g',     preco: 2500, emoji: '🥛', cat: 'bebidas',  desc: 'Leite em pó para toda família' },
+      { id: 505, nome: 'Sabão em Pó Skip',    preco: 1600, emoji: '🧺', cat: 'higiene',  desc: 'Detergente em pó 1kg' },
+      { id: 506, nome: 'Desinfetante Dettol', preco: 1100, emoji: '🧼', cat: 'higiene',  desc: 'Desinfetante líquido 500ml' },
+      { id: 507, nome: 'Massa Esparguete',    preco: 600,  emoji: '🍝', cat: 'comida',   desc: 'Esparguete 500g' },
+      { id: 508, nome: 'Atum em Lata',        preco: 900,  emoji: '🐟', cat: 'comida',   desc: 'Atum em azeite 170g' },
+    ],
+
+    // Cantina Boa Esperança
+    6: [
+      { id: 601, nome: 'Gel Duche Nivea',     preco: 1400, emoji: '🛁', cat: 'higiene',  desc: 'Gel de banho hidratante 250ml' },
+      { id: 602, nome: 'Protetor Solar FPS50',preco: 3500, emoji: '☀️', cat: 'higiene',  desc: 'Protetor solar facial 50g' },
+      { id: 603, nome: 'Pepsi 1,5L',          preco: 750,  emoji: '🥤', cat: 'bebidas',  desc: 'Garrafa de Pepsi gelada' },
+      { id: 604, nome: 'Cerveja Heineken',    preco: 900,  emoji: '🍺', cat: 'bebidas',  desc: 'Cerveja importada gelada 33cl' },
+      { id: 605, nome: 'Bolachas Digestivas', preco: 400,  emoji: '🍪', cat: 'snacks',   desc: 'Bolachas para qualquer hora' },
+      { id: 606, nome: 'Fósforos',            preco: 100,  emoji: '🔥', cat: 'servicos', desc: 'Caixa de fósforos' },
+      { id: 607, nome: 'Elásticos de Cabelo', preco: 300,  emoji: '💇', cat: 'higiene',  desc: 'Pacote de elásticos coloridos' },
+      { id: 608, nome: 'Saco Plástico Grande',preco: 50,   emoji: '🛍️', cat: 'servicos', desc: 'Saco para compras' },
+    ],
+
+    // Cantina do Mestre Pedro
+    7: [
+      { id: 701, nome: 'Calulu Completo',     preco: 3500, emoji: '🍲', cat: 'comida',   desc: 'Calulu de peixe com funge, legumes e quiabos' },
+      { id: 702, nome: 'Muamba + Funge',      preco: 3000, emoji: '🍛', cat: 'comida',   desc: 'Muamba de galinha com funge e ginguba' },
+      { id: 703, nome: 'Pirão de Milho',      preco: 600,  emoji: '🌽', cat: 'comida',   desc: 'Pirão de milho tradicional' },
+      { id: 704, nome: 'Kissangua',           preco: 350,  emoji: '🫙', cat: 'bebidas',  desc: 'Bebida tradicional de milho' },
+      { id: 705, nome: 'Água de Coco',        preco: 400,  emoji: '🥥', cat: 'bebidas',  desc: 'Água de coco natural fresca' },
+      { id: 706, nome: 'Doce de Múcua',       preco: 200,  emoji: '🍮', cat: 'snacks',   desc: 'Doce tradicional angolano' },
+      { id: 707, nome: 'Banana Madura',       preco: 150,  emoji: '🍌', cat: 'snacks',   desc: 'Banana fresca da época' },
+      { id: 708, nome: 'Abacaxi Fatiado',     preco: 300,  emoji: '🍍', cat: 'snacks',   desc: 'Abacaxi fresco fatiado' },
+    ],
+
+    // Cantina Praia do Bispo
+    8: [
+      { id: 801, nome: 'Cocktail de Frutas',  preco: 1500, emoji: '🍹', cat: 'bebidas',  desc: 'Mix de frutas tropicais' },
+      { id: 802, nome: 'Camarão Grelhado',    preco: 5000, emoji: '🦐', cat: 'comida',   desc: 'Camarão fresco grelhado na brasa' },
+      { id: 803, nome: 'Peixe Grelhado',      preco: 4000, emoji: '🐠', cat: 'comida',   desc: 'Peixe do dia grelhado' },
+      { id: 804, nome: 'Cerveja Cuca Gelada', preco: 650,  emoji: '🍺', cat: 'bebidas',  desc: 'Cuca bem gelada 33cl' },
+      { id: 805, nome: 'Amendoim Frito',      preco: 300,  emoji: '🥜', cat: 'snacks',   desc: 'Amendoim frito com sal' },
+      { id: 806, nome: 'Protetor Solar',      preco: 2800, emoji: '☀️', cat: 'higiene',  desc: 'Protetor solar 30 FPS' },
+      { id: 807, nome: 'Óculos de Sol',       preco: 2500, emoji: '🕶️', cat: 'servicos', desc: 'Óculos de sol UV400' },
+      { id: 808, nome: 'Água Fresca 500ml',   preco: 200,  emoji: '💧', cat: 'bebidas',  desc: 'Água gelada 500ml' },
+    ],
+
+    // Cantina Novo Aeroporto
+    9: [
+      { id: 901, nome: 'Sandes Mista',        preco: 1500, emoji: '🥪', cat: 'comida',   desc: 'Sandes com fiambre e queijo' },
+      { id: 902, nome: 'Café Expresso',       preco: 400,  emoji: '☕', cat: 'bebidas',  desc: 'Café expresso forte' },
+      { id: 903, nome: 'Iogurte Danone',      preco: 700,  emoji: '🥛', cat: 'comida',   desc: 'Iogurte de morango 200g' },
+      { id: 904, nome: 'Kit Kat',             preco: 600,  emoji: '🍫', cat: 'snacks',   desc: 'Chocolate wafer 41,5g' },
+      { id: 905, nome: 'Aspirina',            preco: 350,  emoji: '💊', cat: 'higiene',  desc: 'Aspirina 500mg 10 comprimidos' },
+      { id: 906, nome: 'Carregador USB',      preco: 2500, emoji: '🔌', cat: 'servicos', desc: 'Carregador universal USB' },
+      { id: 907, nome: 'Powerbank 5000mAh',   preco: 8000, emoji: '🔋', cat: 'servicos', desc: 'Bateria portátil para telemóvel' },
+      { id: 908, nome: 'Revistas/Jornais',    preco: 500,  emoji: '📰', cat: 'servicos', desc: 'Jornais e revistas do dia' },
+    ],
+
+    // Cantina Rangel Express
+    10: [
+      { id: 1001, nome: 'Pão Recheado',       preco: 500,  emoji: '🥐', cat: 'comida',   desc: 'Pão com manteiga e fiambre' },
+      { id: 1002, nome: 'Omelete',            preco: 800,  emoji: '🍳', cat: 'comida',   desc: 'Omelete de 3 ovos com queijo' },
+      { id: 1003, nome: 'Nescafé Quente',     preco: 350,  emoji: '☕', cat: 'bebidas',  desc: 'Café com leite quente' },
+      { id: 1004, nome: 'Recarga Unitel 500', preco: 500,  emoji: '📱', cat: 'servicos', desc: 'Recarga de 500 Kz' },
+      { id: 1005, nome: 'Recarga Movicel 500',preco: 500,  emoji: '📱', cat: 'servicos', desc: 'Recarga de 500 Kz Movicel' },
+      { id: 1006, nome: 'Papel de Impressão', preco: 2000, emoji: '📄', cat: 'servicos', desc: 'Pacote de 50 folhas A4' },
+      { id: 1007, nome: 'Pastilha Halls',     preco: 200,  emoji: '🍬', cat: 'snacks',   desc: 'Pastilhas mentoladas' },
+      { id: 1008, nome: 'Máscara Descartável',preco: 150,  emoji: '😷', cat: 'higiene',  desc: 'Máscara cirúrgica unitária' },
+    ],
+  };
+
+  // Info das cantinas (para o header)
+  const cantinasInfo = {
+    1:  { nome: 'Talatona',        emoji: '🍽️', distancia: '0.4 km', categoria: 'Comida & Bebidas' },
+    2:  { nome: 'Kilamba',         emoji: '🏪', distancia: '1.1 km', categoria: 'Mercearia' },
+    3:  { nome: 'Zé Maria',        emoji: '🍗', distancia: '0.7 km', categoria: 'Comida & Bebidas' },
+    4:  { nome: 'São Paulo',       emoji: '🛒', distancia: '2.3 km', categoria: 'Mercearia & Comida' },
+    5:  { nome: 'Viana Centro',    emoji: '🏬', distancia: '3.0 km', categoria: 'Supermercado' },
+    6:  { nome: 'Boa Esperança',   emoji: '🧴', distancia: '0.9 km', categoria: 'Higiene & Bebidas' },
+    7:  { nome: 'Mestre Pedro',    emoji: '🍲', distancia: '1.6 km', categoria: 'Comida Tradicional' },
+    8:  { nome: 'Praia do Bispo',  emoji: '🌊', distancia: '4.2 km', categoria: 'Bebidas & Snacks' },
+    9:  { nome: 'Novo Aeroporto',  emoji: '✈️', distancia: '5.8 km', categoria: 'Mercearia' },
+    10: { nome: 'Rangel Express',  emoji: '⚡', distancia: '1.4 km', categoria: 'Mercearia & Serviços' },
+  };
+
+  // Estado atual
+  let catAtiva = 'todos';
+  let cantinaId = null;
+  let produtos = [];
+
+  // =============================================
+  // INICIALIZAÇÃO
+  // =============================================
+
+  window.onload = function() {
+    // Verifica login
+    const userJson = localStorage.getItem('cantinaapp_user');
+    if (!userJson) { window.location.href = 'index.html'; return; }
+
+    // Obtém cantina selecionada
+    cantinaId = parseInt(localStorage.getItem('cantinaapp_cantina_id'));
+    if (!cantinaId || !todosProdutos[cantinaId]) {
+      window.location.href = 'cantinas.html';
+      return;
+    }
+
+    // Preenche header da cantina
+    const info = cantinasInfo[cantinaId];
+    document.getElementById('cantinaNome').textContent    = info.nome;
+    document.getElementById('breadNome').textContent      = info.nome;
+    document.getElementById('cantinaEmoji').textContent   = info.emoji;
+    document.getElementById('cantinaDistancia').textContent = '📍 ' + info.distancia;
+    document.getElementById('cantinaCategoria').textContent = '🏷️ ' + info.categoria;
+    document.title = 'CantinaApp — ' + info.nome;
+
+    // Carrega produtos
+    produtos = todosProdutos[cantinaId];
+
+    // Atualiza contador do carrinho
+    atualizarContadorCarrinho();
+
+    // Renderiza produtos
+    renderizarProdutos('todos');
+  };
+
+  // =============================================
+  // RENDERIZAR PRODUTOS
+  // =============================================
+
+  function renderizarProdutos(categoria) {
+    const secao = document.getElementById('produtosSection');
+    catAtiva = categoria;
+
+    // Filtra por categoria
+    const filtrados = categoria === 'todos'
+      ? produtos
+      : produtos.filter(p => p.cat === categoria);
+
+    if (filtrados.length === 0) {
+      secao.innerHTML = '<p style="color:var(--muted);padding:40px 0;text-align:center;">Nenhum produto nesta categoria.</p>';
+      return;
+    }
+
+    // Agrupa por categoria para exibição
+    const grupos = {};
+    filtrados.forEach(p => {
+      if (!grupos[p.cat]) grupos[p.cat] = [];
+      grupos[p.cat].push(p);
+    });
+
+    const nomeCats = {
+      comida:   '🍽️ Comida',
+      bebidas:  '🥤 Bebidas',
+      snacks:   '🍪 Snacks',
+      higiene:  '🧴 Higiene & Saúde',
+      servicos: '📱 Serviços & Outros',
+    };
+
+    let html = '';
+
+    Object.keys(grupos).forEach(cat => {
+      html += `<div class="categoria-titulo">${nomeCats[cat] || cat}</div>`;
+      html += `<div class="produtos-grid">`;
+
+      grupos[cat].forEach((p, i) => {
+        const carrinhoAtual = obterCarrinho();
+        const jaAdicionado  = carrinhoAtual.some(c => c.id === p.id);
+        html += `
+          <div class="produto-card" style="animation-delay: ${i * 0.05}s">
+            <div class="produto-top">
+              <div class="produto-icon">${p.emoji}</div>
+              <span class="produto-cat-chip">${nomeCats[p.cat]?.split(' ')[1] || p.cat}</span>
+            </div>
+            <div class="produto-nome">${p.nome}</div>
+            <div class="produto-desc">${p.desc}</div>
+            <div class="produto-footer">
+              <div class="produto-preco">
+                ${p.preco.toLocaleString('pt-AO')} <small>Kz</small>
+              </div>
+              <button
+                class="btn-add ${jaAdicionado ? 'adicionado' : ''}"
+                id="btn-${p.id}"
+                onclick="adicionarAoCarrinho(${p.id})"
+              >
+                ${jaAdicionado ? '✅ Adicionado' : '+ Adicionar'}
+              </button>
+            </div>
+          </div>
+        `;
+      });
+
+      html += `</div>`;
+    });
+
+    secao.innerHTML = html;
+  }
+
+  // =============================================
+  // FILTRO POR CATEGORIA
+  // =============================================
+
+  function filtrarCategoria(cat, btn) {
+    // Atualiza botões
+    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('ativo'));
+    btn.classList.add('ativo');
+    // Renderiza com filtro
+    renderizarProdutos(cat);
+  }
+
+  // =============================================
+  // CARRINHO — FUNÇÕES
+  // =============================================
+
+  function obterCarrinho() {
+    const json = localStorage.getItem('cantinaapp_carrinho');
+    return json ? JSON.parse(json) : [];
+  }
+
+  function adicionarAoCarrinho(produtoId) {
+    const produto = produtos.find(p => p.id === produtoId);
+    if (!produto) return;
+
+    const carrinho = obterCarrinho();
+    const existente = carrinho.find(c => c.id === produtoId);
+
+    if (existente) {
+      existente.quantidade += 1;
+    } else {
+      carrinho.push({
+        id:         produto.id,
+        nome:       produto.nome,
+        preco:      produto.preco,
+        emoji:      produto.emoji,
+        quantidade: 1,
+        cantinaId:  cantinaId,
+      });
+    }
+
+    // Guarda no localStorage
+    localStorage.setItem('cantinaapp_carrinho', JSON.stringify(carrinho));
+
+    // Atualiza botão
+    const btn = document.getElementById('btn-' + produtoId);
+    if (btn) {
+      btn.textContent = '✅ Adicionado';
+      btn.classList.add('adicionado');
+    }
+
+    // Atualiza contador
+    atualizarContadorCarrinho();
+
+    // Mostra toast
+    mostrarToast(produto.nome);
+  }
+
+  function atualizarContadorCarrinho() {
+    const carrinho = obterCarrinho();
+    const total = carrinho.reduce((soma, p) => soma + p.quantidade, 0);
+    document.getElementById('carrinhoCount').textContent = total;
+  }
+
+  function mostrarToast(nome) {
+    const toast = document.getElementById('toast');
+    document.getElementById('toastNome').textContent = nome;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2500);
+  }
+</script>
+
+</body>
+</html>

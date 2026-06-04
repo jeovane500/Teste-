@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CantinaApp — Cantinas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #080c10;
+      --surface: #0f1620;
+      --card:    #141e2b;
+      --border:  #1e2e42;
+      --accent:  #f5a623;
+      --accent2: #ff6b35;
+      --text:    #e8edf2;
+      --muted:   #5a7a9a;
+      --font-h:  'Syne', sans-serif;
+      --font-b:  'DM Sans', sans-serif;
+    }
+
+    html, body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-b);
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background:
+        radial-gradient(ellipse 70% 50% at 50% 0%, rgba(245,166,35,0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 60% at 90% 80%, rgba(255,107,53,0.05) 0%, transparent 60%);
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ===== NAVBAR ===== */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(8,12,16,0.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+    }
+
+    .nav-logo {
+      display: flex; align-items: center; gap: 12px;
+      text-decoration: none; color: var(--text);
+    }
+
+    .nav-logo-icon {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+
+    .nav-logo-name {
+      font-family: var(--font-h);
+      font-size: 18px; font-weight: 800;
+    }
+
+    .nav-logo-name span { color: var(--accent); }
+
+    .nav-right {
+      display: flex; align-items: center; gap: 20px;
+    }
+
+    /* SEARCH BAR na navbar */
+    .search-wrap {
+      position: relative;
+    }
+
+    .search-wrap input {
+      width: 280px;
+      padding: 10px 16px 10px 42px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 50px;
+      color: var(--text);
+      font-family: var(--font-b);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.25s, width 0.3s, box-shadow 0.25s;
+    }
+
+    .search-wrap input:focus {
+      border-color: var(--accent);
+      width: 340px;
+      box-shadow: 0 0 0 3px rgba(245,166,35,0.1);
+    }
+
+    .search-wrap input::placeholder { color: var(--muted); }
+
+    .search-icon {
+      position: absolute; left: 14px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 15px; pointer-events: none;
+    }
+
+    /* User badge */
+    .user-badge {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+
+    .user-badge:hover { border-color: var(--accent); }
+
+    .btn-sair {
+      padding: 8px 16px;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--muted);
+      font-family: var(--font-b);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-sair:hover { border-color: #e74c3c; color: #e74c3c; }
+
+    /* ===== HERO ===== */
+    .hero {
+      text-align: center;
+      padding: 80px 24px 60px;
+      position: relative; z-index: 1;
+    }
+
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 16px;
+      background: rgba(245,166,35,0.1);
+      border: 1px solid rgba(245,166,35,0.25);
+      border-radius: 50px;
+      font-size: 12px;
+      color: var(--accent);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      font-family: var(--font-h);
+      font-size: clamp(36px, 6vw, 72px);
+      font-weight: 800;
+      letter-spacing: -2px;
+      line-height: 1.0;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      font-size: 18px;
+      color: var(--muted);
+      max-width: 480px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* ===== ESTADO INICIAL (sem pesquisa) ===== */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      padding: 60px 24px;
+      text-align: center;
+      position: relative; z-index: 1;
+    }
+
+    .empty-icon {
+      width: 90px; height: 90px;
+      background: var(--card);
+      border: 2px dashed var(--border);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 36px;
+    }
+
+    .empty-state h3 {
+      font-family: var(--font-h);
+      font-size: 22px; font-weight: 700;
+    }
+
+    .empty-state p { color: var(--muted); font-size: 15px; max-width: 340px; }
+
+    /* ===== RESULTADOS ===== */
+    .results-section {
+      display: none;
+      padding: 0 32px 60px;
+      position: relative; z-index: 1;
+    }
+
+    .results-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 28px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .results-header h2 {
+      font-family: var(--font-h);
+      font-size: 18px; font-weight: 700;
+    }
+
+    .results-count {
+      font-size: 13px; color: var(--muted);
+      background: var(--card);
+      padding: 4px 12px;
+      border-radius: 50px;
+      border: 1px solid var(--border);
+    }
+
+    /* Grid de cantinas */
+    .cantinas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    /* Card de cantina */
+    .cantina-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+      animation: fadeCard 0.4s ease both;
+      cursor: default;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cantina-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .cantina-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(245,166,35,0.3);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.4);
+    }
+
+    .cantina-card:hover::before { opacity: 1; }
+
+    @keyframes fadeCard {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-top {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .cantina-avatar {
+      width: 52px; height: 52px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--surface), var(--bg));
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px;
+      flex-shrink: 0;
+    }
+
+    .distance-badge {
+      display: flex; align-items: center; gap: 5px;
+      padding: 5px 12px;
+      background: rgba(245,166,35,0.1);
+      border: 1px solid rgba(245,166,35,0.2);
+      border-radius: 50px;
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .cantina-name {
+      font-family: var(--font-h);
+      font-size: 18px; font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: -0.3px;
+    }
+
+    .cantina-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .card-footer {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .card-meta {
+      display: flex; gap: 12px;
+    }
+
+    .meta-chip {
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--surface);
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .btn-ver {
+      padding: 10px 20px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none;
+      border-radius: 10px;
+      color: #080c10;
+      font-family: var(--font-h);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-ver:hover { opacity: 0.88; transform: translateY(-1px); }
+
+    /* ===== SEM RESULTADOS ===== */
+    .no-results {
+      display: none;
+      text-align: center;
+      padding: 60px 24px;
+    }
+
+    .no-results p { color: var(--muted); font-size: 16px; }
+
+    /* ===== RESPONSIVO ===== */
+    @media (max-width: 768px) {
+      nav { padding: 0 16px; height: 60px; }
+      .search-wrap input { width: 200px; }
+      .search-wrap input:focus { width: 220px; }
+      .btn-sair span { display: none; }
+      .hero { padding: 50px 16px 40px; }
+      .results-section { padding: 0 16px 40px; }
+      .cantinas-grid { grid-template-columns: 1fr; }
+      .user-badge .name { display: none; }
+    }
+
+    @media (max-width: 480px) {
+      .search-wrap input { width: 160px; }
+      .search-wrap input:focus { width: 180px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <a href="cantinas.html" class="nav-logo">
+    <div class="nav-logo-icon">🏪</div>
+    <div class="nav-logo-name">Cantina<span>App</span></div>
+  </a>
+
+  <div class="nav-right">
+    <!-- Barra de pesquisa -->
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input
+        type="text"
+        id="inputPesquisa"
+        placeholder="Pesquisar cantinas..."
+        oninput="pesquisarCantinas(this.value)"
+        autocomplete="off"
+      />
+    </div>
+
+    <!-- Nome do usuário -->
+    <div class="user-badge">
+      <span>👤</span>
+      <span class="name" id="nomeUser">Utilizador</span>
+    </div>
+
+    <!-- Botão sair -->
+    <button class="btn-sair" onclick="sair()">
+      <span>Sair</span> 🚪
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-tag">📍 Luanda, Angola</div>
+  <h1>Bem-vindo ao<br><span>CantinaApp</span></h1>
+  <p>Pesquisa pelo nome da cantina e descobre o que têm para ti hoje.</p>
+</section>
+
+<!-- ESTADO INICIAL (sem pesquisa) -->
+<div class="empty-state" id="emptyState">
+  <div class="empty-icon">🔍</div>
+  <h3>Começa a pesquisar</h3>
+  <p>Digita o nome de uma cantina na barra de pesquisa para ver os resultados.</p>
+</div>
+
+<!-- RESULTADOS -->
+<section class="results-section" id="resultados">
+  <div class="results-header">
+    <h2>Resultados da pesquisa</h2>
+    <span class="results-count" id="contagem">0 cantinas</span>
+  </div>
+  <div class="cantinas-grid" id="gridCantinas"></div>
+  <div class="no-results" id="semResultados">
+    <p>😕 Nenhuma cantina encontrada com esse nome. Tenta outro termo.</p>
+  </div>
+</section>
+
+<script>
+  // =============================================
+  // DADOS DAS CANTINAS — CantinaApp (10 cantinas)
+  // =============================================
+
+  const cantinas = [
+    {
+      id: 1,
+      nome: 'Cantina Talatona',
+      descricao: 'A cantina mais popular de Talatona. Refeições caseiras, bebidas frescas e muito mais.',
+      distancia: '0.4 km',
+      emoji: '🍽️',
+      categoria: 'Comida & Bebidas',
+      avaliacao: '4.8'
+    },
+    {
+      id: 2,
+      nome: 'Cantina Kilamba',
+      descricao: 'Localizada no coração do Kilamba. Grande variedade de produtos do dia a dia.',
+      distancia: '1.1 km',
+      emoji: '🏪',
+      categoria: 'Mercearia',
+      avaliacao: '4.6'
+    },
+    {
+      id: 3,
+      nome: 'Cantina da Zé Maria',
+      descricao: 'Conhecida pelo frango assado e pelo sumo fresco. Atendimento rápido.',
+      distancia: '0.7 km',
+      emoji: '🍗',
+      categoria: 'Comida & Bebidas',
+      avaliacao: '4.9'
+    },
+    {
+      id: 4,
+      nome: 'Cantina São Paulo',
+      descricao: 'No bairro São Paulo há mais de 15 anos. Vende desde refeições a produtos de higiene.',
+      distancia: '2.3 km',
+      emoji: '🛒',
+      categoria: 'Mercearia & Comida',
+      avaliacao: '4.5'
+    },
+    {
+      id: 5,
+      nome: 'Cantina Viana Centro',
+      descricao: 'Grande cantina com variedade de produtos importados e locais a preços acessíveis.',
+      distancia: '3.0 km',
+      emoji: '🏬',
+      categoria: 'Supermercado',
+      avaliacao: '4.7'
+    },
+    {
+      id: 6,
+      nome: 'Cantina Boa Esperança',
+      descricao: 'Especializada em produtos de higiene, bebidas e snacks. Funciona até tarde.',
+      distancia: '0.9 km',
+      emoji: '🧴',
+      categoria: 'Higiene & Bebidas',
+      avaliacao: '4.4'
+    },
+    {
+      id: 7,
+      nome: 'Cantina do Mestre Pedro',
+      descricao: 'Refeições tradicionais angolanas feitas na hora. Calulu, muamba e funge todo dia.',
+      distancia: '1.6 km',
+      emoji: '🍲',
+      categoria: 'Comida Tradicional',
+      avaliacao: '5.0'
+    },
+    {
+      id: 8,
+      nome: 'Cantina Praia do Bispo',
+      descricao: 'Perto da praia. Vende bebidas geladas, snacks e produtos de uso diário.',
+      distancia: '4.2 km',
+      emoji: '🌊',
+      categoria: 'Bebidas & Snacks',
+      avaliacao: '4.3'
+    },
+    {
+      id: 9,
+      nome: 'Cantina Novo Aeroporto',
+      descricao: 'Localizada próximo ao aeroporto. Grande fluxo de clientes, muita variedade.',
+      distancia: '5.8 km',
+      emoji: '✈️',
+      categoria: 'Mercearia',
+      avaliacao: '4.6'
+    },
+    {
+      id: 10,
+      nome: 'Cantina Rangel Express',
+      descricao: 'Rápida, acessível e cheia de produtos. Do pão da manhã à recarga de telemóvel.',
+      distancia: '1.4 km',
+      emoji: '⚡',
+      categoria: 'Mercearia & Serviços',
+      avaliacao: '4.8'
+    }
+  ];
+
+  // =============================================
+  // INICIALIZAÇÃO DA PÁGINA
+  // =============================================
+
+  // Verifica se o utilizador está logado
+  window.onload = function() {
+    const userJson = localStorage.getItem('cantinaapp_user');
+    if (!userJson) {
+      // Não está logado → volta para o login
+      window.location.href = 'index.html';
+      return;
+    }
+    const user = JSON.parse(userJson);
+    document.getElementById('nomeUser').textContent = user.nome;
+  };
+
+  // =============================================
+  // FUNÇÃO DE PESQUISA
+  // =============================================
+
+  function pesquisarCantinas(termo) {
+    const emptyState  = document.getElementById('emptyState');
+    const resultados  = document.getElementById('resultados');
+    const grid        = document.getElementById('gridCantinas');
+    const contagem    = document.getElementById('contagem');
+    const semRes      = document.getElementById('semResultados');
+
+    // Se campo está vazio → mostra estado inicial
+    if (termo.trim() === '') {
+      emptyState.style.display  = 'flex';
+      resultados.style.display  = 'none';
+      return;
+    }
+
+    // Filtra cantinas pelo nome (sem distinção de maiúsculas)
+    const filtradas = cantinas.filter(c =>
+      c.nome.toLowerCase().includes(termo.toLowerCase())
+    );
+
+    // Mostra secção de resultados
+    emptyState.style.display = 'none';
+    resultados.style.display = 'block';
+
+    // Atualiza contador
+    contagem.textContent = filtradas.length + ' cantina' + (filtradas.length !== 1 ? 's' : '');
+
+    if (filtradas.length === 0) {
+      grid.innerHTML      = '';
+      semRes.style.display = 'block';
+      return;
+    }
+
+    semRes.style.display = 'none';
+
+    // Renderiza os cards com delay animado
+    grid.innerHTML = filtradas.map((c, i) => `
+      <div class="cantina-card" style="animation-delay: ${i * 0.07}s">
+        <div class="card-top">
+          <div class="cantina-avatar">${c.emoji}</div>
+          <div class="distance-badge">📍 ${c.distancia}</div>
+        </div>
+        <div class="cantina-name">${c.nome}</div>
+        <div class="cantina-desc">${c.descricao}</div>
+        <div class="card-footer">
+          <div class="card-meta">
+            <span class="meta-chip">⭐ ${c.avaliacao}</span>
+            <span class="meta-chip">${c.categoria}</span>
+          </div>
+          <button class="btn-ver" onclick="verProdutos(${c.id})">
+            Ver Produtos →
+          </button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // =============================================
+  // NAVEGAR PARA PRODUTOS
+  // =============================================
+
+  function verProdutos(idCantina) {
+    // Guarda o ID da cantina selecionada
+    localStorage.setItem('cantinaapp_cantina_id', idCantina);
+    // Vai para a página de produtos
+    window.location.href = 'produtos.html';
+  }
+
+  // =============================================
+  // SAIR / LOGOUT
+  // =============================================
+
+  function sair() {
+    localStorage.removeItem('cantinaapp_user');
+    window.location.href = 'index.html';
+  }
+</script>
+
+</body>
+</html>
